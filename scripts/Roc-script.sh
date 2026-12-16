@@ -218,6 +218,40 @@ if package_enabled nginx nginx-full nginx-ssl luci-app-nginx; then
   mv package/nginx feeds/packages/net/nginx
 fi
 
+if package_enabled luci-app-ddns ddns-scripts ddns-scripts-cloudflare; then
+  rm -rf feeds/packages/net/ddns-scripts
+  git_sparse_clone master https://github.com/laipeng668/packages net/ddns-scripts
+  mv package/ddns-scripts feeds/packages/net/ddns-scripts
+fi
+if package_enabled luci-app-ddns; then
+  rm -rf feeds/luci/applications/luci-app-ddns
+  git_sparse_clone master https://github.com/laipeng668/luci applications/luci-app-ddns
+  mv package/luci-app-ddns feeds/luci/applications/luci-app-ddns
+fi
+
+if package_enabled frp frpc frps luci-app-frpc luci-app-frps; then
+  rm -rf \
+    feeds/packages/net/frp
+  git_sparse_clone frp-binary https://github.com/laipeng668/packages net/frp
+  mv package/frp feeds/packages/net/frp
+fi
+
+frp_luci_paths=()
+if package_enabled luci-app-frpc; then
+  rm -rf feeds/luci/applications/luci-app-frpc
+  frp_luci_paths+=(applications/luci-app-frpc)
+fi
+if package_enabled luci-app-frps; then
+  rm -rf feeds/luci/applications/luci-app-frps
+  frp_luci_paths+=(applications/luci-app-frps)
+fi
+if [ "${#frp_luci_paths[@]}" -gt 0 ]; then
+  git_sparse_clone frp https://github.com/laipeng668/luci "${frp_luci_paths[@]}"
+  for frp_luci_path in "${frp_luci_paths[@]}"; do
+    mv "package/$(basename "$frp_luci_path")" "feeds/luci/$frp_luci_path"
+  done
+fi
+
 if package_enabled luci-app-upnp miniupnpd; then
   rm -rf feeds/packages/net/miniupnpd
   git_sparse_clone master https://github.com/immortalwrt/packages net/miniupnpd
